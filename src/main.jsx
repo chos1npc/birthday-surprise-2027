@@ -11,26 +11,54 @@ const phases = ['a','b','c','d']
 
 function Orbit({done, small=false}) {
   return <svg className={'orbit '+(small?'small':'')} viewBox="0 0 340 310" aria-hidden="true">
-    <defs><radialGradient id="mist"><stop stopColor="#8b58e7" stopOpacity=".29"/><stop offset="1" stopColor="#8b58e7" stopOpacity="0"/></radialGradient>
-    <linearGradient id="heart" x2="0" y2="1"><stop stopColor="#fff0f7"/><stop offset="1" stopColor="#ff85b4"/></linearGradient></defs>
+    <defs><radialGradient id="mist"><stop stopColor="#dab899" stopOpacity=".29"/><stop offset="1" stopColor="#dab899" stopOpacity="0"/></radialGradient>
+    <linearGradient id="heart" x2="0" y2="1"><stop stopColor="#fae6d4"/><stop offset="1" stopColor="#bd745e"/></linearGradient></defs>
     <circle cx="172" cy="153" r="146" fill="url(#mist)"/>
     <g transform="rotate(-18 170 156)" fill="none">
-      <ellipse cx="170" cy="156" rx="145" ry="82" stroke="#65498e" strokeDasharray="3 8"/>
-      <ellipse cx="170" cy="156" rx="115" ry="62" stroke="#9a6cbc" strokeOpacity=".6"/>
-      <ellipse cx="170" cy="156" rx="90" ry="43" stroke="#52356e"/>
+      <ellipse cx="170" cy="156" rx="145" ry="82" stroke="#a7866e" strokeDasharray="3 8"/>
+      <ellipse cx="170" cy="156" rx="115" ry="62" stroke="#b99073" strokeOpacity=".6"/>
+      <ellipse cx="170" cy="156" rx="90" ry="43" stroke="#c5a78e"/>
     </g>
     <path className="heart" transform="translate(125 113)" d="M45 78C37 70 0 48 0 25A23 23 0 0 1 45 17 23 23 0 0 1 90 25C90 48 53 70 45 78Z" fill="url(#heart)"/>
     {[ [55,183],[111,70],[273,100],[260,226] ].map(([x,y],i)=><g key={i} transform={'translate('+x+' '+y+')'}>
-      <circle r="13" fill={i<done?'#ffabd0':'#211736'} stroke={i<done?'#ffd5e7':'#b58bdf'}/>
-      <text textAnchor="middle" y="3.5" fill={i<done?'#332043':'#ebd7ff'} fontSize="10" fontFamily="monospace">{i+1}</text>
+      <circle r="13" fill={i<done?'#bf7b63':'#eee0ce'} stroke={i<done?'#9d5f4a':'#96735c'}/>
+      <text textAnchor="middle" y="3.5" fill={i<done?'#2d1d15':'#5f4233'} fontSize="10" fontFamily="monospace">{i+1}</text>
     </g>)}
-    <g fill="#ddc4ff"><text x="72" y="105">✧</text><text x="220" y="60">✦</text><text x="91" y="244">✦</text><text x="302" y="161">✧</text><text x="196" y="238">·</text><text x="136" y="56">·</text></g>
+    <g fill="#a76c55"><text x="72" y="105">✧</text><text x="220" y="60">✦</text><text x="91" y="244">✦</text><text x="302" y="161">✧</text><text x="196" y="238">·</text><text x="136" y="56">·</text></g>
   </svg>
+}
+
+function Envelope({onOpen}) {
+  const [opening,setOpening] = useState(false)
+  useEffect(()=>{
+    if (!opening) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(onOpen, reduced ? 0 : 670)
+    return ()=>window.clearTimeout(timer)
+  },[opening,onOpen])
+  return <main className="envelope-screen">
+    <section className="envelope-station" aria-labelledby="envelope-title">
+      <span className="postmark" aria-hidden="true">✧</span>
+      <p className="envelope-kicker">A LETTER FOR YOU</p>
+      <h1 id="envelope-title">有一封信給你</h1>
+      <button className={'envelope-button'+(opening?' opening':'')} type="button"
+        onClick={()=>setOpening(true)} disabled={opening} aria-label="拆開信封">
+        <span className="mail-art" aria-hidden="true">
+          <span className="envelope-base"/>
+          <span className="letter-paper"><span>♥</span></span>
+          <span className="envelope-pocket"/>
+          <span className="envelope-flap"/>
+          <span className="wax-seal">♥</span>
+        </span>
+        <span className="open-hint" aria-hidden="true">{opening?'正在打開':'點一下，拆開信封'}</span>
+      </button>
+    </section>
+  </main>
 }
 
 function App() {
   const [progress,setProgress] = useState(()=>loadProgress(store))
-  const [view,setView] = useState('home')
+  const [view,setView] = useState('envelope')
   const [stage,setStage] = useState(0)
   const [reset,setReset] = useState(false)
   const title = useRef(null)
@@ -53,20 +81,21 @@ function App() {
     setView('map')
   }
   const item=chapters[stage]
+  if(view==='envelope') return <Envelope onOpen={()=>setView('home')}/>
   return <div className="frame">
     <header className="top">
-      <button className="wordmark" onClick={()=>setView(started?'map':'home')}><span aria-hidden="true">✦</span> 第四圈</button>
+      <button className="wordmark" onClick={()=>setView('home')}><span aria-hidden="true">✦</span> 週年驚喜</button>
       <span className="build"><i/> 框架預覽</span>
     </header>
     <main>
     {view==='home' && <section className="hero">
       <div className="hero-copy"><p className="eyebrow">2027 · ANNIVERSARY QUEST</p>
-      <h1 ref={title} tabIndex={-1}>第四圈<span>。</span></h1>
-      <p className="intro">四週年任務</p>
+      <h1 ref={title} tabIndex={-1}>四週年<span>。</span></h1>
+      <p className="intro">一段小小的旅程</p>
       <p className="muted">解鎖四個關卡，抵達最後一站。這是遊戲外殼，內容尚未填入。</p>
       <button className="primary" onClick={()=>{setProgress(p=>({...p,started:true}));setView('map')}}>{started?'繼續旅程':'開始遊戲'} <span aria-hidden="true">↗</span></button>
       <p className="fine">04 關卡 <span>·</span> 01 終點</p></div>
-      <div className="hero-art"><Orbit done={done}/><span>FIG 01 <b/> THE FOURTH ORBIT</span></div>
+      <div className="hero-art"><Orbit done={done}/><span>FIG 01 <b/> THE JOURNEY</span></div>
     </section>}
     {view==='map' && <section className="panel">
       <p className="eyebrow">MISSION MAP</p><h1 className="subhead" ref={title} tabIndex={-1}>關卡地圖</h1>
@@ -96,10 +125,10 @@ function App() {
       <button className="primary" onClick={()=>setView('map')}>回關卡地圖</button>
     </section>}
     </main>
-    <footer><span>第四圈 / 2027</span><button className="back" disabled={!started} onClick={()=>setReset(true)}>重置進度</button></footer>
+    <footer><span>週年驚喜 / 2027</span><button className="back" disabled={!started} onClick={()=>setReset(true)}>重置進度</button></footer>
     {reset&&<dialog ref={dialog} className="reset" aria-labelledby="reset-title" onCancel={()=>setReset(false)}>
       <h2 id="reset-title">確定重置進度？</h2><p>只會清除這個瀏覽器的遊戲進度。</p>
-      <div><button className="back" autoFocus onClick={()=>setReset(false)}>取消</button><button className="primary" onClick={()=>{setProgress({started:false,done:0});setStage(0);setView('home');setReset(false)}}>確認重置</button></div>
+      <div><button className="back" autoFocus onClick={()=>setReset(false)}>取消</button><button className="primary" onClick={()=>{setProgress({started:false,done:0});setStage(0);setView('envelope');setReset(false)}}>確認重置</button></div>
     </dialog>}
   </div>
 }
